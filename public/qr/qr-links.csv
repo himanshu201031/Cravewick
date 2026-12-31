@@ -1,0 +1,18 @@
+url,file,label
+https://cravewick.vercel.app/#menu,general.png,General menu QR
+https://cravewick.vercel.app/?table=T1#menu,table-T1.png,Table 1 (main)
+https://cravewick.vercel.app/?table=T2#menu,table-T2.png,Table 2 (main)
+https://cravewick.vercel.app/?table=T3#menu,table-T3.png,Table 3 (main)
+https://cravewick.vercel.app/?table=T4#menu,table-T4.png,Table 4 (main)
+https://cravewick.vercel.app/?table=T5#menu,table-T5.png,Table 5 (main)
+https://cravewick.vercel.app/?table=T6#menu,table-T6.png,Table 6 (main)
+https://cravewick.vercel.app/?table=T7#menu,table-T7.png,Table 7 (main)
+https://cravewick.vercel.app/?table=T8#menu,table-T8.png,Table 8 (main)
+https://cravewick.vercel.app/?table=AC1#menu,table-AC1.png,AC Room 1 (ac)
+https://cravewick.vercel.app/?table=AC2#menu,table-AC2.png,AC Room 2 (ac)
+https://cravewick.vercel.app/?table=AC3#menu,table-AC3.png,AC Room 3 (ac)
+https://cravewick.vercel.app/?table=AC4#menu,table-AC4.png,AC Room 4 (ac)
+https://cravewick.vercel.app/?table=C1#menu,table-C1.png,Table C1 (courtyard)
+https://cravewick.vercel.app/?table=C2#menu,table-C2.png,Table C2 (courtyard)
+https://cravewick.vercel.app/?table=C3#menu,table-C3.png,Table C3 (courtyard)
+https://cravewick.vercel.app/?table=C4#menu,table-C4.png,Table C4 (courtyard)

@@ -47,6 +47,7 @@ test.describe('routes and titles', () => {
     ['/#contact', 'Contact & Visit — Cravewick'],
     ['/#privacy', 'Privacy Policy — Cravewick'],
     ['/#terms', 'Terms of Service — Cravewick'],
+    ['/#qr', 'Table QR Codes — Cravewick'],
     ['/#this-page-does-not-exist', 'Page Not Found — Cravewick'],
   ] as const;
 
@@ -154,6 +155,8 @@ test.describe('home page', () => {
 
 test.describe('cart flow', () => {
   test('add dish, change options, apply promo, place order', async ({ page }) => {
+    // Keep the test offline: WhatsApp opens in a new tab, which we block here.
+    await page.context().route('https://wa.me/**', (route) => route.abort());
     const errors = await openRoute(page, '/#menu');
     await expect(page.locator('h1')).toContainText('Menu');
 
@@ -173,7 +176,20 @@ test.describe('cart flow', () => {
     await expect(drawer).toContainText('ROYAL15 (15% off)');
 
     await drawer.getByRole('button', { name: /Place Order/ }).click();
+    await drawer.getByLabel('Full Name').fill('Meera Sharma');
+    await drawer.getByLabel('Phone').fill('+91 98100 12345');
+    await drawer.getByLabel('Delivery Address').fill('12 Hauz Khas Village, New Delhi 110016');
+    await drawer.getByRole('button', { name: /Send Order on WhatsApp/ }).click();
     await expect(drawer).toContainText(/Order #CW-/);
+    await expect(drawer).toContainText('Your Order Is Ready to Send');
+    const waLink = drawer.getByRole('link', { name: 'Open WhatsApp and Send Order' });
+    const href = await waLink.getAttribute('href');
+    expect(href).toContain('https://wa.me/917075785440?text=');
+    const text = decodeURIComponent(href!.split('?text=')[1]);
+    expect(text).toContain('Name: Meera Sharma');
+    expect(text).toContain('Type: Delivery');
+    expect(text).toContain('Address: 12 Hauz Khas Village');
+    expect(text).toContain('ROYAL15 (15% off)');
     await drawer.getByRole('button', { name: 'Continue Browsing' }).click();
     await expect(drawer).toBeHidden();
 
@@ -197,6 +213,8 @@ test.describe('reservation flow', () => {
   test('submits a table request and closes with focus returned', async ({
     page,
   }) => {
+    // Keep the test offline: WhatsApp opens in a new tab, which we block here.
+    await page.context().route('https://wa.me/**', (route) => route.abort());
     const errors = await openRoute(page, '/');
     await page.getByRole('button', { name: /Reserve Table/ }).first().click();
 
@@ -210,8 +228,16 @@ test.describe('reservation flow', () => {
     await dialog.getByPlaceholder('+91 98100 12345').fill('+91 98100 12345');
     await dialog.getByRole('button', { name: /Confirm/ }).click();
 
-    await expect(dialog).toContainText('Table Request Sent');
-    await expect(dialog).toContainText('saved on this device');
+    await expect(dialog).toContainText('Your Request Is Ready to Send');
+    await expect(dialog).toContainText('Press Send');
+    const waLink = dialog.getByRole('link', { name: 'Open WhatsApp and Send Request' });
+    const href = await waLink.getAttribute('href');
+    expect(href).toContain('https://wa.me/917075785440?text=');
+    const text = decodeURIComponent(href!.split('?text=')[1]);
+    expect(text).toContain('Table request — Cravewick');
+    expect(text).toContain('Name: Meera Sharma');
+    expect(text).toContain('Phone: +91 98100 12345');
+    expect(text).toContain('Table: Table 4');
 
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(dialog).toBeHidden();
@@ -232,6 +258,75 @@ test.describe('reservation flow', () => {
     ).toBeHidden();
     const overflow = await page.evaluate(() => document.body.style.overflow);
     expect(overflow).not.toBe('hidden');
+  });
+});
+
+test.describe('qr ordering', () => {
+  test('table QR link opens the menu and sends a dine-in order with the table', async ({
+    page,
+  }) => {
+    await page.context().route('https://wa.me/**', (route) => route.abort());
+    const errors = await openRoute(page, '/?table=T4');
+    await expect(page).toHaveTitle('Menu — Cravewick Royal Mughlai Kitchen');
+    await expect(page.locator('h1')).toContainText('Menu');
+
+    await page.getByRole('button', { name: 'Add to Cart' }).first().click();
+    await page.getByRole('button', { name: /Open cart with/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Your Cravewick Order' });
+    await expect(drawer).toContainText('You are at Table 4 · Main Hall');
+    await expect(drawer.getByRole('button', { name: 'Dine-in (T4)' })).toBeVisible();
+    await expect(drawer).not.toContainText('Delivery Fee');
+
+    await drawer.getByRole('button', { name: /Place Order/ }).click();
+    await drawer.getByLabel('Full Name').fill('Meera Sharma');
+    await drawer.getByLabel('Phone').fill('+91 98100 12345');
+    await expect(drawer.getByLabel('Delivery Address')).toHaveCount(0);
+    await drawer.getByRole('button', { name: /Send Order on WhatsApp/ }).click();
+
+    await expect(drawer).toContainText('Your Order Is Ready to Send');
+    const href = await drawer
+      .getByRole('link', { name: 'Open WhatsApp and Send Order' })
+      .getAttribute('href');
+    const text = decodeURIComponent(href!.split('?text=')[1]);
+    expect(text).toContain('Type: Dine-in');
+    expect(text).toContain('Table: Table 4 — Main Hall (Center Hall)');
+    expect(text).not.toContain('Delivery fee');
+    expect(errors).toEqual([]);
+  });
+
+  test('general QR link opens the menu without a table', async ({ page }) => {
+    const errors = await openRoute(page, '/#menu');
+    await page.getByRole('button', { name: 'Add to Cart' }).first().click();
+    await page.getByRole('button', { name: /Open cart with/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Your Cravewick Order' });
+    await expect(drawer).not.toContainText('You are at');
+    await expect(drawer.getByRole('button', { name: /Dine-in/ })).toHaveCount(0);
+    await expect(drawer.getByRole('button', { name: /Pickup/ })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('QR page lists every table code and all QR images load', async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors = await openRoute(page, '/#qr');
+    await expect(page.locator('h1')).toContainText('Scan.');
+    await expect(page.locator('article')).toHaveCount(17);
+    await expect(page.locator('body')).toContainText('Table 8');
+    await expect(page.locator('body')).toContainText('AC Room 4');
+    await expect(page.locator('body')).toContainText('Table C1');
+    await expect(page.locator('body')).toContainText('https://cravewick.vercel.app/?table=T4#menu');
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const imgs = [...document.querySelectorAll('article img')] as HTMLImageElement[];
+          return {
+            count: imgs.length,
+            loaded: imgs.filter((i) => i.complete && i.naturalWidth > 0).length,
+          };
+        })
+      )
+      .toEqual({ count: 17, loaded: 17 });
+    expect(errors).toEqual([]);
   });
 });
 

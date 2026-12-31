@@ -31,6 +31,7 @@ import {
   type SpiceLevel,
 } from './data/menuData';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { findQrTable, parseTableFromSearch, type QrTable } from './lib/tables';
 
 // Route pages are split into separate chunks and loaded on demand.
 const MenuPage = lazy(() =>
@@ -53,6 +54,9 @@ const TermsPage = lazy(() =>
 );
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
+const QrPage = lazy(() =>
+  import('./pages/QrPage').then((m) => ({ default: m.QrPage }))
 );
 
 // Below-the-fold home sections are split into their own chunks too.
@@ -103,6 +107,7 @@ const VALID_ROUTES: PageRoute[] = [
   'contact',
   'privacy',
   'terms',
+  'qr',
 ];
 
 type RouteState = PageRoute | 'not-found';
@@ -142,6 +147,11 @@ const ROUTE_META: Record<RouteState, { title: string; description: string }> = {
     title: 'Terms of Service — Cravewick',
     description:
       'Terms that apply when you use the Cravewick website, request a table, or place an order.',
+  },
+  qr: {
+    title: 'Table QR Codes — Cravewick',
+    description:
+      'Printable QR codes for each Cravewick table and room. Scan to open the digital menu and order with the table number.',
   },
   'not-found': {
     title: 'Page Not Found — Cravewick',
@@ -305,7 +315,25 @@ const ORBIT_DISHES: OrbitDish[] = [
 ];
 
 function getInitialRoute(): RouteState {
-  return parseRouteFromHash();
+  const route = parseRouteFromHash();
+  // A table QR link (/?table=T4) opens the menu directly.
+  if (route === 'home' && !window.location.hash.replace(/^#\/?/, '') && parseTableFromSearch(window.location.search)) {
+    return 'menu';
+  }
+  return route;
+}
+
+const TABLE_STORAGE_KEY = 'cravewick_table';
+
+function getInitialTableId(): string | null {
+  const fromUrl = parseTableFromSearch(window.location.search);
+  if (fromUrl) return fromUrl;
+  try {
+    const id = window.sessionStorage.getItem(TABLE_STORAGE_KEY);
+    return findQrTable(id)?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function loadSavedCart(): CartEntry[] {
@@ -340,6 +368,7 @@ function loadSavedFavourites(): string[] {
 
 export default function App() {
   const [activeRoute, setActiveRoute] = useState<RouteState>(getInitialRoute);
+  const [tableId, setTableId] = useState<string | null>(getInitialTableId);
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
   const [showAllMenu, setShowAllMenu] = useState(false);
   const [cart, setCart] = useState<CartEntry[]>(loadSavedCart);
@@ -364,9 +393,22 @@ export default function App() {
     if (tag) tag.setAttribute('content', meta.description);
   }, [activeRoute]);
 
+  // Remember the scanned table for this browser tab, and follow table links.
+  const activeTable: QrTable | null = findQrTable(tableId);
+  useEffect(() => {
+    try {
+      if (tableId) window.sessionStorage.setItem(TABLE_STORAGE_KEY, tableId);
+      else window.sessionStorage.removeItem(TABLE_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [tableId]);
+
   // Sync browser back/forward hash changes
   useEffect(() => {
     const onHashChange = () => {
+      const nextTable = parseTableFromSearch(window.location.search);
+      if (nextTable) setTableId(nextTable);
       // In-page anchor links (e.g. #menu-categories) must not change the route.
       const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase();
       if (
@@ -675,6 +717,8 @@ export default function App() {
 
         {activeRoute === 'terms' && <TermsPage />}
 
+        {activeRoute === 'qr' && <QrPage onNavigate={navigateTo} />}
+
         {activeRoute === 'not-found' && (
           <NotFoundPage onNavigate={navigateTo} />
         )}
@@ -749,6 +793,7 @@ export default function App() {
         <CartDrawer
           open={cartOpen}
           items={cart}
+          table={activeTable}
           onClose={() => setCartOpen(false)}
           onUpdateQty={handleUpdateCartQty}
           onRemove={handleRemoveCartItem}

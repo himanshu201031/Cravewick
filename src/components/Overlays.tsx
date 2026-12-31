@@ -27,6 +27,15 @@ import {
   type SpiceLevel,
 } from '../data/menuData';
 import { useModalBehavior } from '../hooks/useModalBehavior';
+import {
+  buildOrderMessage,
+  buildReservationMessage,
+  buildWhatsAppUrl,
+  isValidPhone,
+  RESTAURANT_PHONE_DISPLAY,
+  sendEmailCopy,
+} from '../lib/channel';
+import type { QrTable } from '../lib/tables';
 
 type SeatingWing = 'main' | 'ac' | 'courtyard';
 
@@ -104,13 +113,6 @@ const PAIRING_PRIORITY = [
   'jeera-chawal',
   'shahi-kheer',
 ];
-
-const KITCHEN_STAGES = [
-  { label: 'Order Received', detail: 'Ticket logged at Hauz Khas pass' },
-  { label: 'Roasting Fresh Masala', detail: 'Whole spices tempered in desi ghee' },
-  { label: 'On Babool Coal Dum', detail: 'Handi sealed & tandoor firing' },
-  { label: 'Sealed & Ready', detail: 'Packed warm with pudina chutney' },
-] as const;
 
 const SPICE_OPTIONS: SpiceLevel[] = ['Mild', 'Medium', 'Royal Hot'];
 
@@ -360,12 +362,14 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [confCode, setConfCode] = useState<string | null>(null);
+  const [confWaUrl, setConfWaUrl] = useState('');
   const [savedBookings, setSavedBookings] = useState<SavedReservation[]>(
     loadSavedReservations
   );
 
   const dialogRef = useModalBehavior<HTMLDivElement>(open, () => {
     setConfCode(null);
+    setConfWaUrl('');
     setFormError('');
     onClose();
   });
@@ -424,7 +428,7 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
       setFormError('Please enter your name and phone number.');
       return;
     }
-    if (!/^[0-9+\s()-]{7,18}$/.test(cleanPhone)) {
+    if (!isValidPhone(cleanPhone)) {
       setFormError('Please enter a valid phone number (7 to 18 digits).');
       return;
     }
@@ -437,7 +441,7 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
       time,
       guests: guestCount,
       tableCount: customTableCount,
-      name: name.trim(),
+      name: cleanName,
     };
     const nextBookings = [nextEntry, ...savedBookings].slice(0, 40);
     setSavedBookings(nextBookings);
@@ -449,11 +453,32 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
     } catch {
       // Ignore storage quota errors
     }
+
+    const message = buildReservationMessage({
+      code,
+      name: cleanName,
+      phone: cleanPhone,
+      date,
+      time,
+      guests: guestCount,
+      area: WING_META.find((w) => w.id === selectedUnit.wing)?.label ?? selectedUnit.wing,
+      unitLabel: selectedUnit.label,
+      unitFeature: selectedUnit.feature,
+      tableCount: customTableCount,
+      notes,
+    });
+    const waUrl = buildWhatsAppUrl(message);
+    // Open WhatsApp in a new tab. If the browser blocks it, the confirmation
+    // screen shows a button with the same link.
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    void sendEmailCopy(`Table request ${code} — ${cleanName}`, message);
+    setConfWaUrl(waUrl);
     setConfCode(code);
   };
 
   const resetAndClose = () => {
     setConfCode(null);
+    setConfWaUrl('');
     setFormError('');
     setName('');
     setPhone('');
@@ -508,7 +533,7 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                 Booking Ref · {confCode}
               </p>
               <h3 className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-[#1D0C0A]">
-                {selectedUnit.isAC ? 'AC Private Room Request Sent' : 'Table Request Sent'}
+                Your Request Is Ready to Send
               </h3>
 
               <div className="mt-5 mx-auto max-w-md rounded-2xl bg-[#FAF0E2] border border-[#E0C8AC] p-4 text-left space-y-2 text-sm">
@@ -539,18 +564,31 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
               </div>
 
               <p className="mt-4 mx-auto max-w-md text-xs leading-relaxed text-[#5B4036]">
-                This request is saved on this device only. Our team will call{' '}
-                <strong className="text-[#1D0C0A]">{phone}</strong> to confirm
-                availability. For an immediate booking, call +91 11 4820 1947.
+                WhatsApp is open with your request to our team. Press{' '}
+                <strong className="text-[#1D0C0A]">Send</strong> in WhatsApp to
+                complete it. If WhatsApp did not open, tap the button below. Our
+                team will call <strong className="text-[#1D0C0A]">{phone}</strong>{' '}
+                to confirm availability. For an immediate booking, call{' '}
+                {RESTAURANT_PHONE_DISPLAY}.
               </p>
 
-              <button
-                type="button"
-                onClick={resetAndClose}
-                className="mt-6 w-full max-w-md rounded-full bg-[#6B0F1A] hover:bg-[#520A13] text-white font-semibold py-3 text-sm transition-colors"
-              >
-                Done
-              </button>
+              <div className="mt-6 mx-auto max-w-md space-y-2.5">
+                <a
+                  href={confWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full rounded-full bg-[#25D366] hover:bg-[#1EBE5A] text-[#0B2E1A] font-bold py-3 text-sm transition-colors"
+                >
+                  Open WhatsApp and Send Request
+                </a>
+                <button
+                  type="button"
+                  onClick={resetAndClose}
+                  className="w-full rounded-full bg-[#6B0F1A] hover:bg-[#520A13] text-white font-semibold py-3 text-sm transition-colors"
+                >
+                  Done
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -952,6 +990,8 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
 interface CartDrawerProps {
   open: boolean;
   items: CartEntry[];
+  /** Table from a scanned QR code, or null for the general menu link. */
+  table?: QrTable | null;
   onClose: () => void;
   onUpdateQty: (entryKey: string, delta: number) => void;
   onRemove: (entryKey: string) => void;
@@ -962,36 +1002,37 @@ interface CartDrawerProps {
 export function CartDrawer({
   open,
   items,
+  table = null,
   onClose,
   onUpdateQty,
   onRemove,
   onClear,
   onQuickAdd,
 }: CartDrawerProps) {
-  const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>('pickup');
+  const [fulfillment, setFulfillment] = useState<
+    'dinein' | 'pickup' | 'delivery'
+  >(table ? 'dinein' : 'pickup');
   const [promoInput, setPromoInput] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoError, setPromoError] = useState('');
   const [orderRef, setOrderRef] = useState<string | null>(null);
-  const [kitchenStage, setKitchenStage] = useState(0);
+  const [orderWaUrl, setOrderWaUrl] = useState('');
+  const [showDetails, setShowDetails] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
+  const [detailsError, setDetailsError] = useState('');
 
-  const drawerRef = useModalBehavior<HTMLDivElement>(open, () => {
+  const closeAll = () => {
     setOrderRef(null);
+    setOrderWaUrl('');
+    setShowDetails(false);
+    setDetailsError('');
     onClose();
-  });
+  };
 
-  useEffect(() => {
-    if (!orderRef) {
-      setKitchenStage(0);
-      return;
-    }
-    const interval = window.setInterval(() => {
-      setKitchenStage((prev) =>
-        prev < KITCHEN_STAGES.length - 1 ? prev + 1 : prev
-      );
-    }, 3400);
-    return () => window.clearInterval(interval);
-  }, [orderRef]);
+  const drawerRef = useModalBehavior<HTMLDivElement>(open, closeAll);
 
   if (!open) return null;
 
@@ -1023,15 +1064,69 @@ export function CartDrawer({
   };
 
   const handleCheckout = () => {
-    setOrderRef(`CW-${Math.floor(10000 + Math.random() * 89999)}`);
+    setDetailsError('');
+    setShowDetails(true);
+  };
+
+  const handleSendOrder = (e: FormEvent) => {
+    e.preventDefault();
+    const cleanName = guestName.trim();
+    const cleanPhone = guestPhone.trim();
+    const cleanAddress = address.trim();
+    if (!cleanName || !cleanPhone) {
+      setDetailsError('Please enter your name and phone number.');
+      return;
+    }
+    if (!isValidPhone(cleanPhone)) {
+      setDetailsError('Please enter a valid phone number (7 to 18 digits).');
+      return;
+    }
+    if (fulfillment === 'delivery' && cleanAddress.length < 10) {
+      setDetailsError('Please enter your full delivery address.');
+      return;
+    }
+    setDetailsError('');
+
+    const ref = `CW-${Math.floor(10000 + Math.random() * 89999)}`;
+    const message = buildOrderMessage({
+      ref,
+      name: cleanName,
+      phone: cleanPhone,
+      fulfillment,
+      tableLabel: table?.label,
+      tableArea: table?.wingLabel,
+      tableFeature: table?.feature,
+      address: cleanAddress,
+      notes: orderNotes,
+      items: items.map(({ dish, quantity, spicePreference }) => ({
+        name: `${dish.prefix} ${dish.name}`,
+        quantity,
+        spice: spicePreference,
+        lineTotal: formatINR(dish.price * quantity),
+      })),
+      subtotal: formatINR(subtotal),
+      discount: formatINR(discount),
+      promoApplied,
+      deliveryFee: formatINR(deliveryFee),
+      tax: formatINR(tax),
+      total: formatINR(total),
+    });
+    const waUrl = buildWhatsAppUrl(message);
+    // Open WhatsApp in a new tab. If the browser blocks it, the confirmation
+    // screen shows a button with the same link.
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    void sendEmailCopy(`Order ${ref} — ${cleanName}`, message);
+
+    setOrderWaUrl(waUrl);
+    setOrderRef(ref);
+    setShowDetails(false);
     setPromoApplied(false);
     setPromoInput('');
     onClear();
   };
 
   const handleClose = () => {
-    setOrderRef(null);
-    onClose();
+    closeAll();
   };
 
   return (
@@ -1066,14 +1161,39 @@ export function CartDrawer({
           </button>
         </div>
 
-        {/* Pickup / Delivery Toggle */}
+        {/* Table from QR, then Dine-in / Pickup / Delivery Toggle */}
         {items.length > 0 && !orderRef && (
-          <div className="px-6 pt-4 pb-2">
-            <div className="grid grid-cols-2 rounded-full bg-[#FAF0E2] border border-[#E7D5C1] p-1">
+          <div className="px-6 pt-4 pb-2 space-y-2">
+            {table && (
+              <p className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF0E2] border border-[#E0C8AC] px-3.5 py-2 text-xs">
+                <span className="font-bold text-[#6B0F1A]">
+                  You are at {table.label} · {table.wingLabel}
+                </span>
+                <span className="text-[#6E4F43]">{table.feature}</span>
+              </p>
+            )}
+            <div
+              className={`grid ${
+                table ? 'grid-cols-3' : 'grid-cols-2'
+              } rounded-full bg-[#FAF0E2] border border-[#E7D5C1] p-1`}
+            >
+              {table && (
+                <button
+                  type="button"
+                  onClick={() => setFulfillment('dinein')}
+                  className={`py-2 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
+                    fulfillment === 'dinein'
+                      ? 'bg-[#6B0F1A] text-white'
+                      : 'text-[#4C352F]'
+                  }`}
+                >
+                  Dine-in ({table.shortCode})
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setFulfillment('pickup')}
-                className={`py-2 rounded-full text-xs font-semibold transition-colors ${
+                className={`py-2 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
                   fulfillment === 'pickup'
                     ? 'bg-[#6B0F1A] text-white'
                     : 'text-[#4C352F]'
@@ -1084,7 +1204,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => setFulfillment('delivery')}
-                className={`py-2 rounded-full text-xs font-semibold transition-colors ${
+                className={`py-2 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
                   fulfillment === 'delivery'
                     ? 'bg-[#6B0F1A] text-white'
                     : 'text-[#4C352F]'
@@ -1099,76 +1219,36 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto px-6 py-3">
           {orderRef ? (
             <div className="h-full flex flex-col justify-center py-6">
-              <div className="text-center">
-                <div className="w-12 h-12 rounded-full bg-[#460F0D] text-[#F4B942] mx-auto flex items-center justify-center">
-                  <ChefHat className="w-6 h-6 stroke-[1.75]" />
-                </div>
-                <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#DF7B1D] tabular-nums">
-                  Order #{orderRef}
-                </p>
-                <h3 className="mt-1 font-serif text-2xl font-bold text-[#1D0C0A]">
-                  {kitchenStage === KITCHEN_STAGES.length - 1
-                    ? 'Ready at the Pass'
-                    : 'Live Kitchen Tracker'}
-                </h3>
-                <p className="mt-1.5 text-xs text-[#4C352F] max-w-xs mx-auto leading-relaxed">
-                  Chef Vikramjit&rsquo;s Hauz Khas kitchen · Est. {fulfillment}{' '}
-                  {fulfillment === 'pickup' ? '25–30' : '35–45'} mins.
-                </p>
+              <div className="w-12 h-12 rounded-full bg-[#460F0D] text-[#F4B942] mx-auto flex items-center justify-center">
+                <ChefHat className="w-6 h-6 stroke-[1.75]" />
               </div>
-
-              {/* Progress bar */}
-              <div className="mt-6 h-1.5 w-full rounded-full bg-[#E7D5C1] overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#6B0F1A] via-[#DF7B1D] to-[#F4B942] transition-all duration-700 ease-out"
-                  style={{
-                    width: `${((kitchenStage + 1) / KITCHEN_STAGES.length) * 100}%`,
-                  }}
-                />
-              </div>
-
-              {/* 4-Stage Kitchen Checklist */}
-              <ol className="mt-5 space-y-3">
-                {KITCHEN_STAGES.map((stage, idx) => {
-                  const completed = idx < kitchenStage;
-                  const current = idx === kitchenStage;
-                  return (
-                    <li
-                      key={stage.label}
-                      className={`flex items-start gap-3 rounded-xl px-3.5 py-2.5 border transition-colors ${
-                        current
-                          ? 'bg-[#FAF0E2] border-[#DF7B1D]/55'
-                          : completed
-                            ? 'bg-white/70 border-[#E7D5C1]'
-                            : 'bg-transparent border-transparent opacity-50'
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                          completed || current
-                            ? 'bg-[#6B0F1A] text-[#F4B942]'
-                            : 'bg-[#E7D5C1] text-[#6E4F43]'
-                        }`}
-                      >
-                        {completed ? '✓' : idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-[#1D0C0A] leading-snug">
-                          {stage.label}
-                        </p>
-                        <p className="text-[11.5px] text-[#5B4036]">
-                          {stage.detail}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-
+              <p className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-[#DF7B1D] tabular-nums">
+                Order #{orderRef}
+              </p>
+              <h3 className="mt-1 text-center font-serif text-2xl font-bold text-[#1D0C0A]">
+                Your Order Is Ready to Send
+              </h3>
+              <p className="mt-2 text-xs text-[#4C352F] max-w-xs mx-auto text-center leading-relaxed">
+                WhatsApp is open with your order to our team. Press{' '}
+                <strong className="text-[#1D0C0A]">Send</strong> in WhatsApp to
+                complete it. If WhatsApp did not open, tap the button below. The
+                restaurant will confirm your order and payment on WhatsApp.
+              </p>
+              <a
+                href={orderWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 block w-full rounded-full bg-[#25D366] hover:bg-[#1EBE5A] text-center text-[#0B2E1A] font-bold py-3 text-sm transition-colors"
+              >
+                Open WhatsApp and Send Order
+              </a>
+              <p className="mt-3 text-[11px] text-center text-[#6E4F43]">
+                For help, call {RESTAURANT_PHONE_DISPLAY}.
+              </p>
               <button
                 type="button"
                 onClick={handleClose}
-                className="mt-6 w-full rounded-full bg-[#6B0F1A] hover:bg-[#520A13] text-white font-semibold py-2.5 text-sm transition-colors"
+                className="mt-4 w-full rounded-full bg-[#6B0F1A] hover:bg-[#520A13] text-white font-semibold py-2.5 text-sm transition-colors"
               >
                 Continue Browsing
               </button>
@@ -1183,9 +1263,89 @@ export function CartDrawer({
                 Add your favourite biryanis, kebabs, or royal curries to begin.
               </p>
             </div>
+          ) : showDetails ? (
+            <form
+              id="cart-details-form"
+              onSubmit={handleSendOrder}
+              className="space-y-3.5 py-3"
+            >
+              <div>
+                <h3 className="font-serif text-lg font-bold text-[#1D0C0A]">
+                  Your Details
+                </h3>
+                <p className="mt-1 text-xs text-[#5B4036] leading-relaxed">
+                  {fulfillment === 'dinein' && table
+                    ? `This order goes to the kitchen for ${table.label} (${table.wingLabel}) on WhatsApp. Pay at the table after the restaurant confirms your order.`
+                    : `We send this order to the restaurant on WhatsApp (${RESTAURANT_PHONE_DISPLAY}). The restaurant confirms your order and payment on WhatsApp.`}
+                </p>
+              </div>
+              <label className="block">
+                <span className="text-xs font-semibold text-[#4C352F]">Full Name</span>
+                <input
+                  type="text"
+                  required
+                  maxLength={100}
+                  autoComplete="name"
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder="e.g. Meera Sharma"
+                  className="mt-1 w-full rounded-xl border border-[#DFCBB5] bg-white px-3.5 py-2.5 text-sm text-[#21100D] focus:border-[#6B0F1A] focus:outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-[#4C352F]">Phone</span>
+                <input
+                  type="tel"
+                  required
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={18}
+                  value={guestPhone}
+                  onChange={(e) => setGuestPhone(e.target.value)}
+                  placeholder="+91 98100 12345"
+                  className="mt-1 w-full rounded-xl border border-[#DFCBB5] bg-white px-3.5 py-2.5 text-sm text-[#21100D] focus:border-[#6B0F1A] focus:outline-none"
+                />
+              </label>
+              {fulfillment === 'delivery' && (
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#4C352F]">
+                    Delivery Address
+                  </span>
+                  <textarea
+                    required
+                    rows={3}
+                    maxLength={300}
+                    autoComplete="street-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="House or flat, street, area, landmark, PIN code"
+                    className="mt-1 w-full rounded-xl border border-[#DFCBB5] bg-white px-3.5 py-2.5 text-sm text-[#21100D] focus:border-[#6B0F1A] focus:outline-none resize-none"
+                  />
+                </label>
+              )}
+              <label className="block">
+                <span className="text-xs font-semibold text-[#4C352F]">
+                  Notes (optional)
+                </span>
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  placeholder="Less spice for a child, no onion, etc."
+                  className="mt-1 w-full rounded-xl border border-[#DFCBB5] bg-white px-3.5 py-2.5 text-sm text-[#21100D] focus:border-[#6B0F1A] focus:outline-none resize-none"
+                />
+              </label>
+              {detailsError && (
+                <p role="alert" className="text-xs font-medium text-[#6B0F1A]">
+                  {detailsError}
+                </p>
+              )}
+            </form>
           ) : (
             <>
             <ul className="divide-y divide-[#E7D5C1]">
+
               {items.map(({ key, dish, quantity, spicePreference }) => (
                 <li key={key} className="py-4 flex items-center gap-4">
                   <div className="w-16 h-14 rounded-xl overflow-hidden bg-[#24110E] shrink-0 border border-[#DFCBB5]">
@@ -1324,6 +1484,12 @@ export function CartDrawer({
                 <span className="tabular-nums">−{formatINR(discount)}</span>
               </div>
             )}
+            {fulfillment === 'dinein' && table && (
+              <div className="flex justify-between text-sm text-[#4C352F]">
+                <span>Dine-in · {table.label}</span>
+                <span className="font-medium">{table.wingLabel}</span>
+              </div>
+            )}
             {deliveryFee > 0 && (
               <div className="flex justify-between text-sm text-[#4C352F]">
                 <span>Delivery Fee</span>
@@ -1338,13 +1504,35 @@ export function CartDrawer({
               <span>Total</span>
               <span className="tabular-nums">{formatINR(total)}</span>
             </div>
-            <button
-              type="button"
-              onClick={handleCheckout}
-              className="mt-3 w-full rounded-md bg-[#EBB956] hover:bg-[#F5C96E] active:scale-[0.99] text-[#1D0C0A] font-bold py-3 text-sm transition-colors"
-            >
-              Place Order · {formatINR(total)}
-            </button>
+            {showDetails ? (
+              <div className="mt-3 space-y-2">
+                <button
+                  type="submit"
+                  form="cart-details-form"
+                  className="w-full rounded-md bg-[#25D366] hover:bg-[#1EBE5A] active:scale-[0.99] text-[#0B2E1A] font-bold py-3 text-sm transition-colors"
+                >
+                  Send Order on WhatsApp · {formatINR(total)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDetails(false);
+                    setDetailsError('');
+                  }}
+                  className="w-full rounded-md border border-[#DFCBB5] bg-white text-[#4C352F] font-semibold py-2 text-xs transition-colors hover:border-[#6B0F1A]"
+                >
+                  Back to Cart
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCheckout}
+                className="mt-3 w-full rounded-md bg-[#EBB956] hover:bg-[#F5C96E] active:scale-[0.99] text-[#1D0C0A] font-bold py-3 text-sm transition-colors"
+              >
+                Place Order · {formatINR(total)}
+              </button>
+            )}
           </div>
         )}
       </div>

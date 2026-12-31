@@ -5,7 +5,8 @@ export type PageRoute =
   | 'gallery'
   | 'contact'
   | 'privacy'
-  | 'terms';
+  | 'terms'
+  | 'qr';
 
 export type CategoryId =
   | 'all'

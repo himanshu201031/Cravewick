@@ -1,0 +1,26 @@
+{
+  "siteUrl": "https://cravewick.vercel.app/",
+  "wings": [
+    { "id": "main", "label": "Main Hall" },
+    { "id": "ac", "label": "AC Rooms" },
+    { "id": "courtyard", "label": "Courtyard" }
+  ],
+  "tables": [
+    { "id": "T1", "label": "Table 1", "shortCode": "T1", "wing": "main", "feature": "Window Seat" },
+    { "id": "T2", "label": "Table 2", "shortCode": "T2", "wing": "main", "feature": "Teak Booth" },
+    { "id": "T3", "label": "Table 3", "shortCode": "T3", "wing": "main", "feature": "Near Sitar Stage" },
+    { "id": "T4", "label": "Table 4", "shortCode": "T4", "wing": "main", "feature": "Center Hall" },
+    { "id": "T5", "label": "Table 5", "shortCode": "T5", "wing": "main", "feature": "Family Booth" },
+    { "id": "T6", "label": "Table 6", "shortCode": "T6", "wing": "main", "feature": "Archway Corner" },
+    { "id": "T7", "label": "Table 7", "shortCode": "T7", "wing": "main", "feature": "Brass Lanterns" },
+    { "id": "T8", "label": "Table 8", "shortCode": "T8", "wing": "main", "feature": "Grand Round Table" },
+    { "id": "AC1", "label": "AC Room 1", "shortCode": "AC-1", "wing": "ac", "feature": "Jharokha AC Suite" },
+    { "id": "AC2", "label": "AC Room 2", "shortCode": "AC-2", "wing": "ac", "feature": "Nizam AC Chamber" },
+    { "id": "AC3", "label": "AC Room 3", "shortCode": "AC-3", "wing": "ac", "feature": "Diwan-e-Khas AC" },
+    { "id": "AC4", "label": "AC Room 4", "shortCode": "AC-4", "wing": "ac", "feature": "Royal Mehfil AC Hall" },
+    { "id": "C1", "label": "Table C1", "shortCode": "C1", "wing": "courtyard", "feature": "Jasmine Trellis" },
+    { "id": "C2", "label": "Table C2", "shortCode": "C2", "wing": "courtyard", "feature": "Lantern Pergola" },
+    { "id": "C3", "label": "Table C3", "shortCode": "C3", "wing": "courtyard", "feature": "Fountain Side" },
+    { "id": "C4", "label": "Table C4", "shortCode": "C4", "wing": "courtyard", "feature": "Terrace Corner" }
+  ]
+}

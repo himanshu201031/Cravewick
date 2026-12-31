@@ -47,6 +47,12 @@ const ROUTE_TITLES: Record<
     leftSpice: IMAGES.cutoutBayMace,
     rightSpice: IMAGES.cutoutMint,
   },
+  qr: {
+    eyebrow: 'Table Ordering',
+    label: 'QR Codes',
+    leftSpice: IMAGES.cutoutStarAnise,
+    rightSpice: IMAGES.cutoutMint,
+  },
 };
 
 interface PageTransitionProps {
