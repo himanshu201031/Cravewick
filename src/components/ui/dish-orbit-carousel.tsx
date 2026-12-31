@@ -589,6 +589,8 @@ export function DishOrbitCarousel({
               src={backdrop}
               alt=""
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
             />
             <div className="dsh-wash" aria-hidden="true" />
           </>
@@ -689,6 +691,8 @@ export function DishOrbitCarousel({
                       src={d.image}
                       alt={d.alt ?? `${d.title} ${d.subtitle}`}
                       referrerPolicy="no-referrer"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
                       draggable={false}
                       style={{ transform: d.imageTransform ?? 'scale(1.45)' }}
                     />
@@ -889,6 +893,8 @@ export function DishOrbitCarousel({
                             src={d.image}
                             alt=""
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
                             draggable={false}
                             style={{ transform: d.imageTransform ?? 'scale(1.35)' }}
                           />

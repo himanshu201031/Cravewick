@@ -365,8 +365,29 @@ export function Footer({ onNavigate, onOpenReserve }: FooterProps) {
         </div>
 
         {/* Bottom Quiet Legal & Back-to-Top Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[#D8C7B8]/70">
-          <p>&copy; 2026 Cravewick Hospitality Pvt. Ltd. All rights reserved.</p>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#D8C7B8]/70">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-center sm:text-left">
+            <p>&copy; 2026 Cravewick Hospitality Pvt. Ltd. All rights reserved.</p>
+            <nav className="flex items-center justify-center gap-4" aria-label="Legal">
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[#E6C78E] hover:text-[#F4B942] font-semibold transition-colors"
+              >
+                Privacy Policy
+              </button>
+              <span className="text-[#D8C7B8]/40" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('terms')}
+                className="text-[#E6C78E] hover:text-[#F4B942] font-semibold transition-colors"
+              >
+                Terms of Service
+              </button>
+            </nav>
+          </div>
           <div className="flex items-center gap-5">
             <span className="hidden md:inline text-[#D8C7B8]/58">
               Pure A2 Desi Ghee · Single-Origin Spices · Valet Parking

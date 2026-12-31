@@ -4,7 +4,7 @@ import type { PageRoute } from '../data/menuData';
 import { BrandMark } from './BrandMark';
 
 interface NavbarProps {
-  activeRoute: PageRoute;
+  activeRoute: PageRoute | 'not-found';
   onNavigate: (route: PageRoute) => void;
   onOpenReserve: () => void;
   cartCount?: number;
@@ -35,6 +35,19 @@ export function Navbar({
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [activeRoute]);
 
   const handleLinkClick = (route: PageRoute) => {
     setMobileOpen(false);
@@ -142,6 +155,7 @@ export function Navbar({
             }`}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -151,6 +165,7 @@ export function Navbar({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <nav
+          id="mobile-navigation"
           className="md:hidden mt-2.5 bg-[#190B09]/98 border-y border-[#D7A65B]/20 px-6 py-5 flex flex-col gap-1 text-[15px] font-medium"
           aria-label="Mobile navigation"
         >

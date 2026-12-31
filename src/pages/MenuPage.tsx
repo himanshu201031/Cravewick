@@ -234,6 +234,7 @@ export function MenuPage({
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={dietary === tab.id}
                   onClick={() => setDietary(tab.id)}
                   className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                     dietary === tab.id

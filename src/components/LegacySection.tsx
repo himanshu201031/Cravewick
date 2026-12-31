@@ -284,6 +284,8 @@ export function LegacySection({ onNavigate }: LegacySectionProps) {
                 src={IMAGES.legacyBiryani}
                 alt="Ornate hammered brass handi pot filled with saffron chicken dum biryani, lid leaning beside it, brass spice pots, and cucumber mint raita"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className={`relative z-10 w-full h-auto object-contain mix-blend-multiply legacy-blend-mask select-none transition-transform duration-500 ${
                   pardaBroken ? 'scale-[1.05]' : 'group-hover:scale-[1.03]'
                 }`}

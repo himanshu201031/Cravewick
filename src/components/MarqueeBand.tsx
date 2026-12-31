@@ -175,6 +175,8 @@ export function MarqueeBand({ onQuickView }: MarqueeBandProps) {
                         src={item.image}
                         alt={dup === 0 ? item.alt : ''}
                         referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className={`w-full h-full object-cover object-center ${item.scale}`}
                       />

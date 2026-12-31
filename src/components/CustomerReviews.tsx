@@ -118,6 +118,8 @@ export function CustomerReviews() {
             src={IMAGES.heroFeast}
             alt="Close-up of royal saffron chicken dum biryani in an antique brass handi"
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-[42%_54%] scale-[1.85] transition-transform duration-500 hover:scale-[1.94]"
           />
         </div>
@@ -142,6 +144,8 @@ export function CustomerReviews() {
             src={IMAGES.seekhKebabs}
             alt="Freshly grilled seekh kebabs on an antique hammered brass plate with red onions and lemon"
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-[52%_58%] scale-[1.12] transition-transform duration-500 hover:scale-[1.18]"
           />
         </div>
@@ -189,6 +193,8 @@ export function CustomerReviews() {
             src={IMAGES.heroFeast}
             alt="Rich orange Mughlai butter chicken curry in a hammered copper bowl garnished with cream swirl and coriander"
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-[66%_8%] scale-[2.4] transition-transform duration-500 hover:scale-[2.5]"
           />
         </div>

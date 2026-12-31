@@ -22,6 +22,7 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
   const [topic, setTopic] = useState('Private Dining & Events');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState('');
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,7 +63,27 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!cleanName || !cleanEmail || !cleanMessage) {
+      setFormError('Please fill in your name, email address, and message.');
+      return;
+    }
+    if (!emailPattern.test(cleanEmail)) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+    setFormError('');
+    const body = [
+      `Name: ${cleanName}`,
+      `Email: ${cleanEmail}`,
+      `Topic: ${topic}`,
+      '',
+      cleanMessage,
+    ].join('\n');
+    window.location.href = `mailto:reservations@cravewick.in?subject=${encodeURIComponent(`[${topic}] ${cleanName}`)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
 
@@ -172,16 +193,19 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
               <div className="py-12 text-center">
                 <CheckCircle2 className="w-12 h-12 text-[#4D0E12] mx-auto" />
                 <h2 className="mt-3 font-serif text-3xl font-bold text-[#1D0C0A]">
-                  Message Received
+                  Your Email App Was Opened
                 </h2>
                 <p className="mt-2 text-sm text-[#4C352F] max-w-md mx-auto">
-                  Thank you, <strong>{name}</strong>. Our Cravewick hospitality
-                  team will respond to <strong>{email}</strong> shortly.
+                  We opened your email app with this note for{' '}
+                  <strong>reservations@cravewick.in</strong>. Press send there to
+                  deliver it. If nothing opened, please email us directly from{' '}
+                  <strong>{email}</strong>, or call +91 11 4820 1947.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSent(false);
+                    setFormError('');
                     setName('');
                     setEmail('');
                     setMessage('');
@@ -210,6 +234,8 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
                     <input
                       type="text"
                       required
+                      maxLength={100}
+                      autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Rohan Kapoor"
@@ -223,6 +249,8 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
                     <input
                       type="email"
                       required
+                      maxLength={254}
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="rohan@example.com"
@@ -255,12 +283,22 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
                   <textarea
                     rows={5}
                     required
+                    maxLength={2000}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share your preferred date, party size, or questions..."
                     className="mt-1.5 w-full rounded-lg bg-white border border-[#D8C1A6] px-4 py-3 text-sm text-[#21100D] focus:border-[#4D0E12] focus:outline-none resize-none transition-colors"
                   />
                 </label>
+
+                {formError && (
+                  <p
+                    role="alert"
+                    className="text-sm font-semibold text-[#9A1B1B]"
+                  >
+                    {formError}
+                  </p>
+                )}
 
                 <button
                   type="submit"

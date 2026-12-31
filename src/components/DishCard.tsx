@@ -62,6 +62,8 @@ export function DishCard({
             <img
               src={dish.image}
               alt={`${dish.prefix} ${dish.name}`}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className={`w-full h-full object-cover contrast-[1.04] saturate-[1.06] transition-transform duration-700 ease-out group-hover:scale-[1.07] ${

@@ -26,6 +26,7 @@ import {
   type DishItem,
   type SpiceLevel,
 } from '../data/menuData';
+import { useModalBehavior } from '../hooks/useModalBehavior';
 
 type SeatingWing = 'main' | 'ac' | 'courtyard';
 
@@ -135,12 +136,9 @@ export function DishQuickViewModal({
     if (!dish) return;
     setQty(1);
     setSpice(dish.spiceLevel);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dish, onClose]);
+  }, [dish]);
+
+  const dialogRef = useModalBehavior<HTMLDivElement>(Boolean(dish), onClose);
 
   if (!dish) return null;
 
@@ -153,7 +151,10 @@ export function DishQuickViewModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-[28px] bg-[#FDF5EC] text-[#21100D] shadow-2xl border border-[#E7D5C1] overflow-hidden grid grid-cols-1 md:grid-cols-12"
+        ref={dialogRef}
+        tabIndex={-1}
+        role="document"
+        className="w-full max-w-2xl rounded-[28px] bg-[#FDF5EC] text-[#21100D] shadow-2xl border border-[#E7D5C1] overflow-hidden grid grid-cols-1 md:grid-cols-12 outline-none"
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
       >
@@ -163,6 +164,7 @@ export function DishQuickViewModal({
             src={dish.image}
             alt={`${dish.prefix} ${dish.name}`}
             referrerPolicy="no-referrer"
+            decoding="async"
             className={`w-full h-full object-cover ${dish.imageClassName ?? 'object-center scale-110'}`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#180A08]/75 via-transparent to-transparent" />
@@ -339,29 +341,34 @@ interface ReservationModalProps {
   onClose: () => void;
 }
 
+function getTodayISO(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
+
 export function ReservationModal({ open, onClose }: ReservationModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [date, setDate] = useState('2026-12-20');
+  const [date, setDate] = useState(getTodayISO);
   const [time, setTime] = useState('19:30');
   const [guests, setGuests] = useState('4');
   const [activeWing, setActiveWing] = useState<SeatingWing>('main');
   const [selectedTableId, setSelectedTableId] = useState<string>('T4');
   const [customTableCount, setCustomTableCount] = useState<number>(1);
   const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState('');
   const [confCode, setConfCode] = useState<string | null>(null);
   const [savedBookings, setSavedBookings] = useState<SavedReservation[]>(
     loadSavedReservations
   );
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  const dialogRef = useModalBehavior<HTMLDivElement>(open, () => {
+    setConfCode(null);
+    setFormError('');
+    onClose();
+  });
 
   if (!open) return null;
 
@@ -410,7 +417,18 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || isSelectedBusy) return;
+    if (isSelectedBusy) return;
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    if (!cleanName || !cleanPhone) {
+      setFormError('Please enter your name and phone number.');
+      return;
+    }
+    if (!/^[0-9+\s()-]{7,18}$/.test(cleanPhone)) {
+      setFormError('Please enter a valid phone number (7 to 18 digits).');
+      return;
+    }
+    setFormError('');
     const code = `CW-${Math.floor(1000 + Math.random() * 9000)}`;
     const nextEntry: SavedReservation = {
       code,
@@ -436,6 +454,7 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
 
   const resetAndClose = () => {
     setConfCode(null);
+    setFormError('');
     setName('');
     setPhone('');
     setNotes('');
@@ -455,7 +474,9 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
       onClick={resetAndClose}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-[#FDF5EC] text-[#21100D] shadow-2xl border border-[#E7D5C1] overflow-hidden flex flex-col max-h-[94vh]"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-2xl rounded-3xl bg-[#FDF5EC] text-[#21100D] shadow-2xl border border-[#E7D5C1] overflow-hidden flex flex-col max-h-[94vh] outline-none"
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
       >
@@ -487,7 +508,7 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                 Booking Ref · {confCode}
               </p>
               <h3 className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-[#1D0C0A]">
-                {selectedUnit.isAC ? 'AC Private Room Reserved' : 'Table Confirmed'}
+                {selectedUnit.isAC ? 'AC Private Room Request Sent' : 'Table Request Sent'}
               </h3>
 
               <div className="mt-5 mx-auto max-w-md rounded-2xl bg-[#FAF0E2] border border-[#E0C8AC] p-4 text-left space-y-2 text-sm">
@@ -517,6 +538,12 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                 </div>
               </div>
 
+              <p className="mt-4 mx-auto max-w-md text-xs leading-relaxed text-[#5B4036]">
+                This request is saved on this device only. Our team will call{' '}
+                <strong className="text-[#1D0C0A]">{phone}</strong> to confirm
+                availability. For an immediate booking, call +91 11 4820 1947.
+              </p>
+
               <button
                 type="button"
                 onClick={resetAndClose}
@@ -534,6 +561,8 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                   <input
                     type="text"
                     required
+                    maxLength={100}
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Meera Sharma"
@@ -545,6 +574,9 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                   <input
                     type="tel"
                     required
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={18}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98100 12345"
@@ -562,6 +594,7 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                   <input
                     type="date"
                     required
+                    min={getTodayISO()}
                     value={date}
                     onChange={(e) => handleDateChange(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[#DFCBB5] bg-white px-2.5 py-2.5 text-xs sm:text-sm text-[#21100D] tabular-nums focus:border-[#6B0F1A] focus:outline-none"
@@ -893,6 +926,12 @@ export function ReservationModal({ open, onClose }: ReservationModalProps) {
                 />
               </label>
 
+              {formError && (
+                <p role="alert" className="text-xs font-semibold text-[#9A1B1B]">
+                  {formError}
+                </p>
+              )}
+
               <button
                 type="submit"
                 disabled={isSelectedBusy}
@@ -936,14 +975,10 @@ export function CartDrawer({
   const [orderRef, setOrderRef] = useState<string | null>(null);
   const [kitchenStage, setKitchenStage] = useState(0);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  const drawerRef = useModalBehavior<HTMLDivElement>(open, () => {
+    setOrderRef(null);
+    onClose();
+  });
 
   useEffect(() => {
     if (!orderRef) {
@@ -1008,7 +1043,9 @@ export function CartDrawer({
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-md h-full bg-[#FDF5EC] text-[#21100D] shadow-2xl flex flex-col"
+        ref={drawerRef}
+        tabIndex={-1}
+        className="w-full max-w-md h-full bg-[#FDF5EC] text-[#21100D] shadow-2xl flex flex-col outline-none"
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
       >
@@ -1156,6 +1193,8 @@ export function CartDrawer({
                       src={dish.image}
                       alt={`${dish.prefix} ${dish.name}`}
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className={`w-full h-full object-cover ${dish.imageClassName ?? 'object-center scale-125'}`}
                     />
                   </div>
@@ -1220,6 +1259,8 @@ export function CartDrawer({
                           src={dish.image}
                           alt={`${dish.prefix} ${dish.name}`}
                           referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
                           className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#24110E]"
                         />
                         <div className="min-w-0">

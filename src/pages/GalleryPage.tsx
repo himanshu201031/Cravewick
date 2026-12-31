@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { OgeeBottomCurve } from '../components/BrandMark';
 import { GALLERY_ITEMS, IMAGES, type GalleryItem } from '../data/menuData';
+import { useModalBehavior } from '../hooks/useModalBehavior';
 
 type GalleryFilter = 'all' | GalleryItem['category'];
 
@@ -57,10 +58,13 @@ export function GalleryPage() {
     return () => ctx.revert();
   }, [filter]);
 
+  const lightboxRef = useModalBehavior<HTMLDivElement>(activeIndex !== null, () =>
+    setActiveIndex(null)
+  );
+
   useEffect(() => {
     if (activeIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveIndex(null);
       if (e.key === 'ArrowRight') {
         setActiveIndex((prev) =>
           prev === null ? null : (prev + 1) % visibleItems.length
@@ -125,6 +129,7 @@ export function GalleryPage() {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={filter === tab.id}
                 onClick={() => {
                   setFilter(tab.id);
                   setActiveIndex(null);
@@ -158,6 +163,8 @@ export function GalleryPage() {
               <img
                 src={item.image}
                 alt={item.title}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] ${
                   item.imageClassName ?? 'object-center'
@@ -195,7 +202,9 @@ export function GalleryPage() {
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative max-w-4xl w-full"
+            ref={lightboxRef}
+            tabIndex={-1}
+            className="relative max-w-4xl w-full outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -212,6 +221,7 @@ export function GalleryPage() {
                 src={activeItem.image}
                 alt={activeItem.title}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 className="w-full max-h-[72vh] object-contain mx-auto"
               />
 

@@ -537,6 +537,11 @@ export function HeroSection({ onNavigate, onQuickView }: HeroSectionProps) {
         ['--ink' as string]: FLAVOURS[0].ink,
       }}
     >
+      <h1 className="sr-only">
+        Cravewick — Royal Mughlai Kitchen &amp; Candlelit Dining in Hauz Khas,
+        New Delhi
+      </h1>
+
       {/* Atmospheric overhead studio softbox lighting */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -603,8 +608,10 @@ export function HeroSection({ onNavigate, onQuickView }: HeroSectionProps) {
         />
 
         {/* Huge Dynamic Dish Name Display Title — refined serif spotlight synced with rotating plate */}
-        <h1
+        <div
           ref={titleRef}
+          role="heading"
+          aria-level={2}
           className="lazy-title-font absolute font-semibold leading-[1.06] tracking-[0.045em] whitespace-nowrap m-0 pointer-events-none text-center will-change-transform"
           style={{
             color: 'var(--ink)',
@@ -618,7 +625,7 @@ export function HeroSection({ onNavigate, onQuickView }: HeroSectionProps) {
           }}
         >
           {FLAVOURS[0].displayTitle}
-        </h1>
+        </div>
 
         {/* 5 Realistic Contact Shadows + 5 Overhead Photorealistic Plated Dish Photographs */}
         {FLAVOURS.map((flavour, i) => (
@@ -665,7 +672,8 @@ export function HeroSection({ onNavigate, onQuickView }: HeroSectionProps) {
                 <img
                   src={flavour.image}
                   alt={`${flavour.line1.replace('/', '')} ${flavour.line2}`}
-                  referrerPolicy="no-referrer"
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  decoding="async"
                   className={`w-full h-full object-cover object-center contrast-[1.04] saturate-[1.05] pointer-events-none transition-transform duration-700 ease-out group-hover/bowl:scale-[1.13] ${flavour.imgScale}`}
                 />
                 {/* Soft natural studio catchlight sheen */}

@@ -1,4 +1,11 @@
-export type PageRoute = 'home' | 'menu' | 'story' | 'gallery' | 'contact';
+export type PageRoute =
+  | 'home'
+  | 'menu'
+  | 'story'
+  | 'gallery'
+  | 'contact'
+  | 'privacy'
+  | 'terms';
 
 export type CategoryId =
   | 'all'
@@ -65,33 +72,33 @@ export function formatINR(amount: number): string {
 }
 
 export const IMAGES = {
-  heroBg: '/src/assets/images/cravewick_hero_bg_1796477435018.jpg',
-  heroFeast: '/src/assets/images/hero_mughlai_feast_1796475912065.jpg',
-  diningHall: '/src/assets/images/cravewick_dining_hall_1796477437457.jpg',
-  chefPortrait: '/src/assets/images/cravewick_chef_portrait_1796477438084.jpg',
-  tandoorNaan: '/src/assets/images/cravewick_tandoor_naan_1796477439018.jpg',
-  royalDessert: '/src/assets/images/cravewick_royal_dessert_1796477439897.jpg',
-  jeeraChawal: '/src/assets/images/dish_jeera_chawal_1796475913026.jpg',
-  mughlaiChicken: '/src/assets/images/dish_mughlai_chicken_1796475914083.jpg',
-  palakPaneer: '/src/assets/images/dish_palak_paneer_1796475917129.jpg',
-  legacyBiryani: '/src/assets/images/legacy_handi_biryani_1796475917660.jpg',
-  seekhKebabs: '/src/assets/images/review_seekh_kebabs_1796475918284.jpg',
-  royalThaliPlate: '/src/assets/images/royal_brass_thali_plate_1796903234204.jpg',
-  topViewBiryani: '/src/assets/images/topview_awadhi_biryani_bowl_1796903232980.jpg',
-  topViewMakhani: '/src/assets/images/topview_murgh_makhani_bowl_1796903234786.jpg',
-  topViewSeekh: '/src/assets/images/topview_seekh_kebab_plate_1796903234327.jpg',
-  topViewMithai: '/src/assets/images/topview_shahi_mithai_bowl_1796903235529.jpg',
-  topViewPulao: '/src/assets/images/topview_shahi_pulao_plate_1796906974571.jpg',
-  cutoutStarAnise: '/src/assets/images/cutout_star_anise_cinnamon.png',
-  cutoutCardamom: '/src/assets/images/cutout_cardamom_cloves.png',
-  cutoutMint: '/src/assets/images/cutout_fresh_mint_coriander.png',
-  cutoutChilli: '/src/assets/images/cutout_red_chilli_saffron.png',
-  cutoutBayMace: '/src/assets/images/cutout_bay_leaf_mace.png',
-  cutoutRosePistachio: '/src/assets/images/cutout_rose_pistachio.png',
-  catRoyalFeast: '/src/assets/images/topview_cat_royal_feast_1797689785139.jpg',
-  catTandoorTikka: '/src/assets/images/topview_cat_tandoor_tikka_1797689785323.jpg',
-  catGarlicNaan: '/src/assets/images/topview_cat_garlic_naan_1797689783585.jpg',
-  catKesarSharbat: '/src/assets/images/topview_cat_kesar_sharbat_1797689786645.jpg',
+  heroBg: '/src/assets/images/cravewick_hero_bg_1796477435018.webp',
+  heroFeast: '/src/assets/images/hero_mughlai_feast_1796475912065.webp',
+  diningHall: '/src/assets/images/cravewick_dining_hall_1796477437457.webp',
+  chefPortrait: '/src/assets/images/cravewick_chef_portrait_1796477438084.webp',
+  tandoorNaan: '/src/assets/images/cravewick_tandoor_naan_1796477439018.webp',
+  royalDessert: '/src/assets/images/cravewick_royal_dessert_1796477439897.webp',
+  jeeraChawal: '/src/assets/images/dish_jeera_chawal_1796475913026.webp',
+  mughlaiChicken: '/src/assets/images/dish_mughlai_chicken_1796475914083.webp',
+  palakPaneer: '/src/assets/images/dish_palak_paneer_1796475917129.webp',
+  legacyBiryani: '/src/assets/images/legacy_handi_biryani_1796475917660.webp',
+  seekhKebabs: '/src/assets/images/review_seekh_kebabs_1796475918284.webp',
+  royalThaliPlate: '/src/assets/images/royal_brass_thali_plate_1796903234204.webp',
+  topViewBiryani: '/src/assets/images/topview_awadhi_biryani_bowl_1796903232980.webp',
+  topViewMakhani: '/src/assets/images/topview_murgh_makhani_bowl_1796903234786.webp',
+  topViewSeekh: '/src/assets/images/topview_seekh_kebab_plate_1796903234327.webp',
+  topViewMithai: '/src/assets/images/topview_shahi_mithai_bowl_1796903235529.webp',
+  topViewPulao: '/src/assets/images/topview_shahi_pulao_plate_1796906974571.webp',
+  cutoutStarAnise: '/src/assets/images/cutout_star_anise_cinnamon.webp',
+  cutoutCardamom: '/src/assets/images/cutout_cardamom_cloves.webp',
+  cutoutMint: '/src/assets/images/cutout_fresh_mint_coriander.webp',
+  cutoutChilli: '/src/assets/images/cutout_red_chilli_saffron.webp',
+  cutoutBayMace: '/src/assets/images/cutout_bay_leaf_mace.webp',
+  cutoutRosePistachio: '/src/assets/images/cutout_rose_pistachio.webp',
+  catRoyalFeast: '/src/assets/images/topview_cat_royal_feast_1797689785139.webp',
+  catTandoorTikka: '/src/assets/images/topview_cat_tandoor_tikka_1797689785323.webp',
+  catGarlicNaan: '/src/assets/images/topview_cat_garlic_naan_1797689783585.webp',
+  catKesarSharbat: '/src/assets/images/topview_cat_kesar_sharbat_1797689786645.webp',
 } as const;
 
 export const CATEGORIES: CategoryItem[] = [

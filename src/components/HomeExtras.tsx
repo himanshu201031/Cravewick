@@ -197,6 +197,8 @@ export function TastingMenuSection({
                   src={dish.image}
                   alt={`${dish.prefix} ${dish.name}`}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className={`w-full h-full object-cover contrast-[1.04] saturate-[1.06] transition-transform duration-700 ease-out group-hover:scale-[1.07] ${
                     dish.imageClassName ?? 'object-center'
                   }`}
@@ -257,6 +259,8 @@ export function TastingMenuSection({
                 src={IMAGES.chefPortrait}
                 alt="Executive Chef Vikramjit Singh garnishing a steaming antique brass handi of saffron biryani"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#180A08]/95 via-[#180A08]/55 to-transparent p-6">
@@ -381,6 +385,8 @@ export function PrivateDiningBanner({
           src={IMAGES.diningHall}
           alt="Cravewick fine dining hall featuring carved teak Mughal arches, velvet booths, and glowing brass lanterns"
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 ease-out group-hover/banner:scale-[1.04]"
         />
         <div

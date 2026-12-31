@@ -153,6 +153,8 @@ export function StoryPage({ onNavigate, onOpenReserve }: StoryPageProps) {
                 src={IMAGES.chefPortrait}
                 alt="Master Chef Vikramjit Singh in the Cravewick kitchen"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover"
               />
             </div>

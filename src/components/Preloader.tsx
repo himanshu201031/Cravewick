@@ -55,7 +55,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
     prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const assetUrls = Array.from(new Set(Object.values(IMAGES)));
+    // Only wait for the hero dishes; waiting for every image stalls first paint on slow networks.
+    const assetUrls = [
+      IMAGES.topViewBiryani,
+      IMAGES.topViewMakhani,
+      IMAGES.topViewSeekh,
+      IMAGES.topViewMithai,
+      IMAGES.topViewPulao,
+    ];
     const totalTasks = assetUrls.length + 2; // images + fonts + window load
     let finishedTasks = 0;
     let allAssetsLoaded = false;
@@ -414,9 +421,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
           Est. 1998 · Hauz Khas, New Delhi
         </p>
 
-        <h1 className="mt-2 font-serif font-bold text-[36px] sm:text-[48px] tracking-[0.16em] text-[#FCF4EA] leading-none">
+        <p className="mt-2 font-serif font-bold text-[36px] sm:text-[48px] tracking-[0.16em] text-[#FCF4EA] leading-none">
           CRAVEWICK
-        </h1>
+        </p>
 
         <p className="mt-2 text-[11px] uppercase tracking-[0.28em] text-[#E6D6C7]/62">
           Royal Mughlai Kitchen

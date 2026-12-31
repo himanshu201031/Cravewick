@@ -1,8 +1,0 @@
-{
-  "name": "Remix Cravewick",
-  "description": "Authentic Mughlai flavours, royal biryanis, kebabs, and timeless curries crafted in the tradition of royal kitchens.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

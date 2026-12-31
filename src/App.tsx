@@ -4,19 +4,11 @@
  */
 
 import { ShoppingBag } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CategoryStrip } from './components/CategoryStrip';
-import { CustomerReviews } from './components/CustomerReviews';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
-import {
-  HeritageStatsBand,
-  PrivateDiningBanner,
-  RoyalClubStrip,
-  TastingMenuSection,
-} from './components/HomeExtras';
-import { ThaliBuilderSection } from './components/InteractiveShowcase';
-import { LegacySection } from './components/LegacySection';
 import { MarqueeBand } from './components/MarqueeBand';
 import { Navbar } from './components/Navbar';
 import {
@@ -27,10 +19,7 @@ import {
 import { PageTransition, ScrollProgressBar } from './components/PageTransition';
 import { Preloader } from './components/Preloader';
 import { SignatureDishes } from './components/SignatureDishes';
-import {
-  DishOrbitCarousel,
-  type OrbitDish,
-} from './components/ui/dish-orbit-carousel';
+import type { OrbitDish } from './components/ui/dish-orbit-carousel';
 import {
   DISHES,
   IMAGES,
@@ -42,12 +31,146 @@ import {
   type SpiceLevel,
 } from './data/menuData';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
-import { ContactPage } from './pages/ContactPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { MenuPage } from './pages/MenuPage';
-import { StoryPage } from './pages/StoryPage';
 
-const VALID_ROUTES: PageRoute[] = ['home', 'menu', 'story', 'gallery', 'contact'];
+// Route pages are split into separate chunks and loaded on demand.
+const MenuPage = lazy(() =>
+  import('./pages/MenuPage').then((m) => ({ default: m.MenuPage }))
+);
+const StoryPage = lazy(() =>
+  import('./pages/StoryPage').then((m) => ({ default: m.StoryPage }))
+);
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.TermsPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
+
+// Below-the-fold home sections are split into their own chunks too.
+const DishOrbitCarousel = lazy(() =>
+  import('./components/ui/dish-orbit-carousel').then((m) => ({
+    default: m.DishOrbitCarousel,
+  }))
+);
+const ThaliBuilderSection = lazy(() =>
+  import('./components/InteractiveShowcase').then((m) => ({
+    default: m.ThaliBuilderSection,
+  }))
+);
+const LegacySection = lazy(() =>
+  import('./components/LegacySection').then((m) => ({ default: m.LegacySection }))
+);
+const CustomerReviews = lazy(() =>
+  import('./components/CustomerReviews').then((m) => ({
+    default: m.CustomerReviews,
+  }))
+);
+const HeritageStatsBand = lazy(() =>
+  import('./components/HomeExtras').then((m) => ({
+    default: m.HeritageStatsBand,
+  }))
+);
+const TastingMenuSection = lazy(() =>
+  import('./components/HomeExtras').then((m) => ({
+    default: m.TastingMenuSection,
+  }))
+);
+const PrivateDiningBanner = lazy(() =>
+  import('./components/HomeExtras').then((m) => ({
+    default: m.PrivateDiningBanner,
+  }))
+);
+const RoyalClubStrip = lazy(() =>
+  import('./components/HomeExtras').then((m) => ({
+    default: m.RoyalClubStrip,
+  }))
+);
+
+const VALID_ROUTES: PageRoute[] = [
+  'home',
+  'menu',
+  'story',
+  'gallery',
+  'contact',
+  'privacy',
+  'terms',
+];
+
+type RouteState = PageRoute | 'not-found';
+
+const ROUTE_META: Record<RouteState, { title: string; description: string }> = {
+  home: {
+    title: 'Cravewick — Royal Mughlai Kitchen & Candlelit Dining',
+    description:
+      'Cravewick brings slow-cooked royal biryanis, charcoal seekh kebabs, and timeless Mughlai curries to an intimate candlelit dining room in Hauz Khas, New Delhi.',
+  },
+  menu: {
+    title: 'Menu — Cravewick Royal Mughlai Kitchen',
+    description:
+      'Explore the Cravewick menu: Awadhi dum biryanis, charcoal kebabs, Shahi curries, tandoor breads, and saffron desserts.',
+  },
+  story: {
+    title: 'Our Story — Cravewick',
+    description:
+      'The heritage of Cravewick: Purani Dilli spice ledgers, sealed brass handis, and slow Mughlai cooking since 1984.',
+  },
+  gallery: {
+    title: 'Gallery — Cravewick',
+    description:
+      'Inside Cravewick: the candlelit dining hall, clay tandoor, and hand-finished royal Mughlai platters.',
+  },
+  contact: {
+    title: 'Contact & Visit — Cravewick',
+    description:
+      'Visit Cravewick in Hauz Khas, New Delhi. Address, opening hours, phone number, and table reservations.',
+  },
+  privacy: {
+    title: 'Privacy Policy — Cravewick',
+    description:
+      'How Cravewick collects, uses, and protects your information when you use this website.',
+  },
+  terms: {
+    title: 'Terms of Service — Cravewick',
+    description:
+      'Terms that apply when you use the Cravewick website, request a table, or place an order.',
+  },
+  'not-found': {
+    title: 'Page Not Found — Cravewick',
+    description: 'The page you asked for does not exist on the Cravewick website.',
+  },
+};
+
+function parseRouteFromHash(): RouteState {
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (!hash) return 'home';
+  if (hash === 'home') return 'home';
+  return VALID_ROUTES.includes(hash as PageRoute)
+    ? (hash as PageRoute)
+    : 'not-found';
+}
+
+function RouteFallback() {
+  return (
+    <div
+      className="min-h-[60vh] flex items-center justify-center"
+      role="status"
+      aria-live="polite"
+    >
+      <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#9A4914]">
+        Loading…
+      </span>
+    </div>
+  );
+}
 
 function findDish(id: string): DishItem | undefined {
   return DISHES.find((d) => d.id === id);
@@ -181,9 +304,8 @@ const ORBIT_DISHES: OrbitDish[] = [
   },
 ];
 
-function getInitialRoute(): PageRoute {
-  const hash = window.location.hash.replace('#', '') as PageRoute;
-  return VALID_ROUTES.includes(hash) ? hash : 'home';
+function getInitialRoute(): RouteState {
+  return parseRouteFromHash();
 }
 
 function loadSavedCart(): CartEntry[] {
@@ -217,7 +339,7 @@ function loadSavedFavourites(): string[] {
 }
 
 export default function App() {
-  const [activeRoute, setActiveRoute] = useState<PageRoute>(getInitialRoute);
+  const [activeRoute, setActiveRoute] = useState<RouteState>(getInitialRoute);
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
   const [showAllMenu, setShowAllMenu] = useState(false);
   const [cart, setCart] = useState<CartEntry[]>(loadSavedCart);
@@ -234,13 +356,32 @@ export default function App() {
   // Smooth Lenis scrolling synchronized with GSAP ScrollTrigger
   useSmoothScroll(activeRoute);
 
+  // Keep the document title and description in sync with the active route
+  useEffect(() => {
+    const meta = ROUTE_META[activeRoute];
+    document.title = meta.title;
+    const tag = document.querySelector('meta[name="description"]');
+    if (tag) tag.setAttribute('content', meta.description);
+  }, [activeRoute]);
+
   // Sync browser back/forward hash changes
   useEffect(() => {
     const onHashChange = () => {
-      const next = window.location.hash.replace('#', '') as PageRoute;
-      if (VALID_ROUTES.includes(next)) {
-        setActiveRoute(next);
+      // In-page anchor links (e.g. #menu-categories) must not change the route.
+      const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+      if (
+        raw &&
+        raw !== 'home' &&
+        !VALID_ROUTES.includes(raw as PageRoute) &&
+        document.getElementById(raw)
+      ) {
+        return;
       }
+      transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
+      transitionTimersRef.current = [];
+      setTransitionStage('idle');
+      setPendingRoute(null);
+      setActiveRoute(parseRouteFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -421,6 +562,7 @@ export default function App() {
       />
 
       <main className="flex-1">
+        <Suspense fallback={<RouteFallback />}>
         {activeRoute === 'home' && (
           <>
             <HeroSection
@@ -455,46 +597,55 @@ export default function App() {
               onExploreFullMenu={() => navigateTo('menu')}
             />
 
-            <DishOrbitCarousel
-              dishes={ORBIT_DISHES}
-              backdrop={IMAGES.diningHall}
-              loop={false}
-              height="100svh"
-              onOrder={(orbitDish) => {
-                const match = findDish(orbitDish.id);
-                if (match) handleAddToCart(match, 1);
-              }}
-              onInspect={(orbitDish) => {
-                const match = findDish(orbitDish.id);
-                if (match) setQuickViewDish(match);
-              }}
-              onSearchClick={() => navigateTo('menu')}
-              onMenuClick={() => navigateTo('menu')}
-            />
+            <Suspense
+              fallback={
+                <div
+                  className="min-h-[60vh] flex items-center justify-center"
+                  aria-hidden="true"
+                />
+              }
+            >
+              <DishOrbitCarousel
+                dishes={ORBIT_DISHES}
+                backdrop={IMAGES.diningHall}
+                loop={false}
+                height="100svh"
+                onOrder={(orbitDish) => {
+                  const match = findDish(orbitDish.id);
+                  if (match) handleAddToCart(match, 1);
+                }}
+                onInspect={(orbitDish) => {
+                  const match = findDish(orbitDish.id);
+                  if (match) setQuickViewDish(match);
+                }}
+                onSearchClick={() => navigateTo('menu')}
+                onMenuClick={() => navigateTo('menu')}
+              />
 
-            <HeritageStatsBand />
+              <HeritageStatsBand />
 
-            <ThaliBuilderSection
-              onAddThaliToCart={handleAddThaliToCart}
-              onQuickView={setQuickViewDish}
-            />
+              <ThaliBuilderSection
+                onAddThaliToCart={handleAddThaliToCart}
+                onQuickView={setQuickViewDish}
+              />
 
-            <LegacySection onNavigate={navigateTo} />
+              <LegacySection onNavigate={navigateTo} />
 
-            <TastingMenuSection
-              onOpenReserve={() => setReserveOpen(true)}
-              onNavigate={navigateTo}
-              onQuickView={setQuickViewDish}
-            />
+              <TastingMenuSection
+                onOpenReserve={() => setReserveOpen(true)}
+                onNavigate={navigateTo}
+                onQuickView={setQuickViewDish}
+              />
 
-            <PrivateDiningBanner
-              onOpenReserve={() => setReserveOpen(true)}
-              onNavigate={navigateTo}
-            />
+              <PrivateDiningBanner
+                onOpenReserve={() => setReserveOpen(true)}
+                onNavigate={navigateTo}
+              />
 
-            <CustomerReviews />
+              <CustomerReviews />
 
-            <RoyalClubStrip />
+              <RoyalClubStrip />
+            </Suspense>
           </>
         )}
 
@@ -519,6 +670,15 @@ export default function App() {
         {activeRoute === 'contact' && (
           <ContactPage onOpenReserve={() => setReserveOpen(true)} />
         )}
+
+        {activeRoute === 'privacy' && <PrivacyPage />}
+
+        {activeRoute === 'terms' && <TermsPage />}
+
+        {activeRoute === 'not-found' && (
+          <NotFoundPage onNavigate={navigateTo} />
+        )}
+        </Suspense>
       </main>
 
       <Footer
@@ -578,20 +738,24 @@ export default function App() {
         onAddToCart={handleAddToCart}
       />
 
-      <ReservationModal
-        open={reserveOpen}
-        onClose={() => setReserveOpen(false)}
-      />
+      <ErrorBoundary>
+        <ReservationModal
+          open={reserveOpen}
+          onClose={() => setReserveOpen(false)}
+        />
+      </ErrorBoundary>
 
-      <CartDrawer
-        open={cartOpen}
-        items={cart}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateCartQty}
-        onRemove={handleRemoveCartItem}
-        onClear={() => setCart([])}
-        onQuickAdd={(dish) => handleAddToCart(dish, 1)}
-      />
+      <ErrorBoundary>
+        <CartDrawer
+          open={cartOpen}
+          items={cart}
+          onClose={() => setCartOpen(false)}
+          onUpdateQty={handleUpdateCartQty}
+          onRemove={handleRemoveCartItem}
+          onClear={() => setCart([])}
+          onQuickAdd={(dish) => handleAddToCart(dish, 1)}
+        />
+      </ErrorBoundary>
     </div>
   );
 }

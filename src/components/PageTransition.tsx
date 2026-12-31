@@ -35,6 +35,18 @@ const ROUTE_TITLES: Record<
     leftSpice: IMAGES.cutoutCardamom,
     rightSpice: IMAGES.cutoutRosePistachio,
   },
+  privacy: {
+    eyebrow: 'Legal',
+    label: 'Privacy Policy',
+    leftSpice: IMAGES.cutoutStarAnise,
+    rightSpice: IMAGES.cutoutCardamom,
+  },
+  terms: {
+    eyebrow: 'Legal',
+    label: 'Terms of Service',
+    leftSpice: IMAGES.cutoutBayMace,
+    rightSpice: IMAGES.cutoutMint,
+  },
 };
 
 interface PageTransitionProps {

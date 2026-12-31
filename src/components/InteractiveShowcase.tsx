@@ -575,6 +575,8 @@ export function ThaliBuilderSection({
                   src={IMAGES.royalThaliPlate}
                   alt="Hammered antique brass Shahi Thali platter"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out"
                   style={{ transform: `scale(1.18) rotate(${platterTwist}deg)` }}
                 />
@@ -616,6 +618,8 @@ export function ThaliBuilderSection({
                               src={item.image}
                               alt={`${item.prefix} ${item.name}`}
                               referrerPolicy="no-referrer"
+                              loading="lazy"
+                              decoding="async"
                               className={`w-full h-full object-cover contrast-[1.05] saturate-[1.08] transition-transform duration-500 group-hover/katori:scale-[1.08] ${
                                 item.imageClassName ?? 'object-center scale-110'
                               }`}
@@ -659,6 +663,8 @@ export function ThaliBuilderSection({
                             src={bonusDalDish.image}
                             alt="24-Hr Dal Cravewick"
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover scale-115"
                           />
                         </span>
@@ -673,6 +679,8 @@ export function ThaliBuilderSection({
                             src={IMAGES.topViewSeekh}
                             alt="Pudina Chutney"
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover object-[79%_54%] scale-[4.2]"
                           />
                         </div>
@@ -794,6 +802,8 @@ export function ThaliBuilderSection({
                             src={dish.image}
                             alt={`${dish.prefix} ${dish.name}`}
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
                             className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.1] ${
                               dish.imageClassName ?? 'object-center scale-125'
                             }`}
