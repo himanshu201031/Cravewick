@@ -392,6 +392,36 @@ test.describe('contact form', () => {
     );
     await expect(page.locator('h2').filter({ hasText: 'Your Email App' })).toHaveCount(0);
   });
+
+  test('opens WhatsApp with the note and keeps the mail app closed', async ({
+    page,
+  }) => {
+    await page.context().route('https://wa.me/**', (route) => route.abort());
+    const errors = await openRoute(page, '/#contact');
+    await page.getByPlaceholder('Rohan Kapoor').fill('  Rohan Kapoor ');
+    await page.getByPlaceholder('rohan@example.com').fill('test@example.com');
+    await page.getByLabel('Inquiry Topic').selectOption('Royal Catering Order');
+    await page
+      .getByPlaceholder('Share your preferred date, party size, or questions...')
+      .fill('Need biryani for 40 guests on Saturday.');
+    await page.getByRole('button', { name: 'Send Message' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Your Note Is Ready to Send' })
+    ).toBeVisible();
+    await expect(page.locator('body')).toContainText('Press Send');
+    const href = await page
+      .getByRole('link', { name: 'Open WhatsApp and Send Note' })
+      .getAttribute('href');
+    expect(href).toContain('https://wa.me/917075785440?text=');
+    const text = decodeURIComponent(href!.split('?text=')[1]);
+    expect(text).toContain('Contact enquiry — Cravewick');
+    expect(text).toContain('Name: Rohan Kapoor');
+    expect(text).toContain('Email: test@example.com');
+    expect(text).toContain('Topic: Royal Catering Order');
+    expect(text).toContain('Need biryani for 40 guests on Saturday.');
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('mobile navigation', () => {

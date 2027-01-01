@@ -20,7 +20,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     heading: '2. Information we collect',
     body: [
       'Cart and favourites: your order bag and saved dishes are stored only in your own browser (localStorage keys cravewick_cart and cravewick_favs). This data stays on your device and is not sent to us.',
-      'Contact and reservation forms: when you send us a message or a table request, we use your name, email address, phone number, and message only to reply and to manage your booking. The contact form opens your email app and does not send data to a server we run.',
+      'Contact form, table requests and orders: when you send us a message, a table request or an order, we use your name, email address, phone number, address (for delivery), and message only to reply and to manage your booking or order. The form opens WhatsApp on your device with a ready message to us, and you press Send to deliver it. If email delivery is switched on, a copy is sent through Web3Forms, a form service, to our email inbox.',
       'Technical data: our hosting provider may record basic request logs (IP address, browser type, time of request) to keep the site secure and available.',
     ],
   },
@@ -28,13 +28,14 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     heading: '3. Cookies and tracking',
     body: [
       'We do not use advertising cookies, analytics trackers, or third-party profiling tools on this website.',
-      'We use your browser storage only for the two functional keys listed above. You can clear them at any time in your browser settings.',
+      'We use your browser storage only for these functional items: cart, favourites, saved table requests, and the table number from a scanned QR code. You can clear them at any time in your browser settings.',
     ],
   },
   {
     heading: '4. Third-party services',
     body: [
       'Web fonts are loaded from Google Fonts. When your browser loads a font file, Google receives your IP address and basic request data. See the Google Fonts privacy notice for details.',
+      'Messages that you send by WhatsApp go through WhatsApp (Meta), under its own privacy policy. Email copies are processed by Web3Forms and delivered to our email provider.',
       'No other third parties receive personal data from this website.',
     ],
   },

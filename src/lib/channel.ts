@@ -93,6 +93,26 @@ export function buildReservationMessage(input: ReservationMessageInput): string 
   return lines.join('\n');
 }
 
+export interface ContactMessageInput {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}
+
+export function buildContactMessage(input: ContactMessageInput): string {
+  return [
+    'Contact enquiry — Cravewick',
+    `Name: ${input.name}`,
+    `Email: ${input.email}`,
+    `Topic: ${input.topic}`,
+    '',
+    input.message,
+    '',
+    'Sent from the Cravewick website.',
+  ].join('\n');
+}
+
 export interface OrderMessageItem {
   name: string;
   quantity: number;

@@ -52,8 +52,8 @@ Install browsers once if needed: `npx playwright install chromium`.
 
 ## Before going live
 
-- Table requests and orders go out through the guest's WhatsApp (`https://wa.me/917075785440`). The WhatsApp number is set in `src/lib/channel.ts` (`WHATSAPP_NUMBER`). The email copy needs `VITE_WEB3FORMS_KEY`; the destination email is the one on the Web3Forms account, not in this repo.
-- The contact form is still client-only (`mailto:`). Table requests are still saved in browser storage only to block double booking on the same device.
+- Contact notes, table requests and orders go out through the guest's WhatsApp (`https://wa.me/917075785440`). The WhatsApp number is set in `src/lib/channel.ts` (`WHATSAPP_NUMBER`). The email copy needs `VITE_WEB3FORMS_KEY`; the destination email is the one on the Web3Forms account, not in this repo.
+- The contact form, table requests and cart orders all go out through the guest's WhatsApp (`https://wa.me/917075785440`) with the same optional email copy. The contact page still shows the `reservations@cravewick.in` address and phone as plain contact details. Table requests are still saved in browser storage only to block double booking on the same device.
 - Footer social icons currently navigate to internal pages. Replace them with real Instagram, Facebook and YouTube URLs when available.
 - `public/_headers` only works on hosts that support it (Netlify, Cloudflare Pages). Add the same headers on other hosts (for example Nginx or a CDN).
 - Rebuild the CSP hash if the JSON-LD block in `index.html` changes:

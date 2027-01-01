@@ -11,6 +11,12 @@ import {
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { OgeeBottomCurve } from '../components/BrandMark';
 import { IMAGES } from '../data/menuData';
+import {
+  buildContactMessage,
+  buildWhatsAppUrl,
+  RESTAURANT_PHONE_DISPLAY,
+  sendEmailCopy,
+} from '../lib/channel';
 
 interface ContactPageProps {
   onOpenReserve: () => void;
@@ -22,6 +28,7 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
   const [topic, setTopic] = useState('Private Dining & Events');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [sentWaUrl, setSentWaUrl] = useState('');
   const [formError, setFormError] = useState('');
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -76,14 +83,18 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
       return;
     }
     setFormError('');
-    const body = [
-      `Name: ${cleanName}`,
-      `Email: ${cleanEmail}`,
-      `Topic: ${topic}`,
-      '',
-      cleanMessage,
-    ].join('\n');
-    window.location.href = `mailto:reservations@cravewick.in?subject=${encodeURIComponent(`[${topic}] ${cleanName}`)}&body=${encodeURIComponent(body)}`;
+    const text = buildContactMessage({
+      name: cleanName,
+      email: cleanEmail,
+      topic,
+      message: cleanMessage,
+    });
+    const waUrl = buildWhatsAppUrl(text);
+    // Open WhatsApp in a new tab. If the browser blocks it, the confirmation
+    // screen shows a button with the same link.
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    void sendEmailCopy(`[${topic}] ${cleanName}`, text);
+    setSentWaUrl(waUrl);
     setSent(true);
   };
 
@@ -193,27 +204,38 @@ export function ContactPage({ onOpenReserve }: ContactPageProps) {
               <div className="py-12 text-center">
                 <CheckCircle2 className="w-12 h-12 text-[#4D0E12] mx-auto" />
                 <h2 className="mt-3 font-serif text-3xl font-bold text-[#1D0C0A]">
-                  Your Email App Was Opened
+                  Your Note Is Ready to Send
                 </h2>
                 <p className="mt-2 text-sm text-[#4C352F] max-w-md mx-auto">
-                  We opened your email app with this note for{' '}
-                  <strong>reservations@cravewick.in</strong>. Press send there to
-                  deliver it. If nothing opened, please email us directly from{' '}
-                  <strong>{email}</strong>, or call +91 11 4820 1947.
+                  WhatsApp is open with your note to our team. Press{' '}
+                  <strong className="text-[#1D0C0A]">Send</strong> in WhatsApp to
+                  complete it. If WhatsApp did not open, tap the button below. For
+                  a quick answer, call {RESTAURANT_PHONE_DISPLAY}.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSent(false);
-                    setFormError('');
-                    setName('');
-                    setEmail('');
-                    setMessage('');
-                  }}
-                  className="mt-6 rounded-md bg-[#4D0E12] text-[#FCF4EA] font-semibold text-sm px-7 py-2.5 hover:bg-[#38090C] transition-colors"
+                <a
+                  href={sentWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-block w-full max-w-md rounded-full bg-[#25D366] hover:bg-[#1EBE5A] text-[#0B2E1A] font-bold py-3 text-sm transition-colors"
                 >
-                  Send Another Note
-                </button>
+                  Open WhatsApp and Send Note
+                </a>
+                <div className="mt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSent(false);
+                      setSentWaUrl('');
+                      setFormError('');
+                      setName('');
+                      setEmail('');
+                      setMessage('');
+                    }}
+                    className="w-full max-w-md rounded-md bg-[#4D0E12] text-[#FCF4EA] font-semibold text-sm px-7 py-2.5 hover:bg-[#38090C] transition-colors"
+                  >
+                    Send Another Note
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
